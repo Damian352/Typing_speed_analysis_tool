@@ -5,9 +5,13 @@ import json
 from pathlib import Path
 
 class PrototypeDataGenerator:
-    def __init__(self, amount: int = 50, path: str = None, measurements: list[Measurement] = None):
+    def __init__(self, amount: int = 50, path: str = None, measurements: list[Measurement] | Measurement = None):
         if measurements is None:
             measurements = [Measurement.DWELL_TIME, Measurement.FLIGHT_TIME]
+        elif isinstance(measurements, Measurement):
+            measurements = [measurements]
+        else:
+            measurements = list(measurements)
         self.amount = amount
         self.path = path
         self.measurements = measurements
@@ -16,16 +20,22 @@ class PrototypeDataGenerator:
         base = random.uniform(0.08, 0.14)
         sample_dwell = {}
         for letter in ALPHABET_DWELL_TIME:
-            val = base + random.uniform(-0.015, 0.015)
-            sample_dwell[letter] = round(max(val, 0.05), 3)
+            val = base + random.uniform(-0.025, 0.025)
+            sample_dwell[letter] = round(val, 3)
         return sample_dwell
     def generate_flight_time_sample(self):
         base = random.uniform(0.03, 0.08)
         sample_flight = {}
         for letter in ALPHABET_FLIGHT_TIME:
-            val = base + random.uniform(-0.015, 0.015)
-            sample_flight[letter] = round(max(val, 0.05), 3)
+            val = base + random.uniform(-0.025, 0.025)
+            sample_flight[letter] = round(val, 3)
         return sample_flight
+
+    def generate_latency_sample(self):
+        raise NotImplementedError("Latency measurement not implemented yet.")
+
+    def generate_up_to_up_sample(self):
+        raise NotImplementedError("Up to up measurement not implemented yet.")
 
     def generate_data(self):
         data = []
@@ -46,6 +56,14 @@ class PrototypeDataGenerator:
                 if Measurement.FLIGHT_TIME in self.measurements:
                     sample["measurements"]["flight_time"] = (
                         self.generate_flight_time_sample()
+                    )
+                if Measurement.LATENCY_MEASUREMENT in self.measurements:
+                    sample["measurements"]["latency"] = (
+                        self.generate_latency_sample()
+                    )
+                if Measurement.UP_TO_UP_MEASUREMENT in self.measurements:
+                    sample["measurements"]["up_to_up"] = (
+                        self.generate_up_to_up_sample()
                     )
                 data.append(sample)
 
