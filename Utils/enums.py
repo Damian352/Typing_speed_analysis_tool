@@ -17,3 +17,8 @@ class Metric(Enum):
 
 class Method(Enum):
     KNN_METHOD = "kNN method"
+
+class AppWindow(Enum):
+    ACQUISITION_PAGE = "Acquisition page"
+    CLASSIFICATION_PAGE = "Classification page"
+    HOME_PAGE = "Home page"
