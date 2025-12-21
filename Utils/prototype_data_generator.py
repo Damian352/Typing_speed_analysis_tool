@@ -5,14 +5,15 @@ import json
 from pathlib import Path
 
 class PrototypeDataGenerator:
-    def __init__(self, amount: int = 50, path: str = None, measurements: list[Measurement] | Measurement = None):
+    def __init__(self, users_amount: int = 50, samples_amount: int = 3, path: str = None, measurements: list[Measurement] | Measurement = None):
         if measurements is None:
             measurements = [Measurement.DWELL_TIME, Measurement.FLIGHT_TIME]
         elif isinstance(measurements, Measurement):
             measurements = [measurements]
         else:
             measurements = list(measurements)
-        self.amount = amount
+        self.users_amount = users_amount
+        self.samples_amount = 3
         self.path = path
         self.measurements = measurements
 
@@ -39,14 +40,15 @@ class PrototypeDataGenerator:
 
     def generate_data(self):
         data = []
-        for i in range(self.amount):
+        for i in range(self.users_amount):
             user_id = i + 1
             user_name = f"user_{user_id}"
-            for sample_id in range(1, 4):
+            for sample_id in range(self.samples_amount):
+                s_id = sample_id + 1
                 sample = {
                     "user_id": user_id,
                     "user_name": user_name,
-                    "sample_id": sample_id,
+                    "sample_id": s_id,
                     "measurements": {}
                 }
                 if Measurement.DWELL_TIME in self.measurements:
