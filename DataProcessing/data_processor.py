@@ -1,5 +1,6 @@
 from Acquisition.imeasurement import IMeasurement
 from Acquisition.result import Result
+from Utils.json_loader import JsonLoader
 
 
 class DataProcessor:
@@ -32,3 +33,6 @@ class DataProcessor:
         }
         """
         pass
+
+result = JsonLoader().load_result_json("../Data/result.json")
+print(result)

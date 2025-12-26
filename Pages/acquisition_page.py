@@ -12,6 +12,7 @@ from Dialogs.acquisition_username_dialog import AcquisitionUsernameDialog
 import random
 
 from Utils.enums import EventType
+from Utils.json_loader import JsonLoader
 
 
 class AcquisitionPage(QWidget):
@@ -87,6 +88,9 @@ class AcquisitionPage(QWidget):
             self.result.events.append(release_event)
             del self.active_keys[key]
 
+        if self.complete and self.is_text_valid:
+            self.send_result()
+
     def generate_new_template_text_index(self):
         length = len(TEST_TEXTS)
         new_text_index = self.template_text_index
@@ -114,10 +118,13 @@ class AcquisitionPage(QWidget):
         if template == input:
             self.complete = True
 
-        if self.complete and self.is_text_valid:
-            print(self.result)
-            AcquisitionSuccessfulDialog().exec()
+
         self.update_input_color()
+
+    def send_result(self):
+        print(self.result)
+        AcquisitionSuccessfulDialog().exec()
+        JsonLoader().save_result_json(self.result, "Data/result.json")
     def update_input_color(self):
         if self.is_text_valid:
             self.template_input.setStyleSheet("background-color: #FFFFFF;")
