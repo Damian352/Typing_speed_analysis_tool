@@ -1,4 +1,5 @@
-from Utils.enums import Measurement
+from Acquisition.result import KeyEvent, Result
+from Utils.enums import Measurement, EventType
 from Utils.arrays import ALPHABET_DWELL_TIME, ALPHABET_FLIGHT_TIME
 import random
 import json
@@ -37,6 +38,19 @@ class PrototypeDataGenerator:
 
     def generate_up_to_up_sample(self):
         raise NotImplementedError("Up to up measurement not implemented yet.")
+
+    def generate_sample_result(self, user_name: str = "test", num_keys: int = 200) -> Result:
+        events = []
+        current_time = 1_000_000
+
+        for _ in range(num_keys):
+            key = random.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ,")
+            events.append(KeyEvent(key=key, event_type=EventType.PRESS, timestamp=current_time))
+            current_time += random.randint(50, 250)
+            events.append(KeyEvent(key=key, event_type=EventType.RELEASE, timestamp=current_time))
+            current_time += random.randint(30, 200)
+
+        return Result(user_name=user_name, events=events)
 
     def generate_data(self):
         data = []

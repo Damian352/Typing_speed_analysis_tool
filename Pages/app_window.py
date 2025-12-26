@@ -10,16 +10,14 @@ class AppWindow(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Typing Speed Analysis Tool")
-        self.setFixedSize(400,300)
+        self.setFixedSize(400, 300)
         self.stack = QStackedWidget()
 
         self.home_page = HomePage(self)
-        self.acquisition_page = AcquisitionPage(self)
-        self.classification_page = ClassificationPage(self)
+        self.acquisition_page = None
+        self.classification_page = None
 
         self.stack.addWidget(self.home_page)
-        self.stack.addWidget(self.acquisition_page)
-        self.stack.addWidget(self.classification_page)
 
         layout = QVBoxLayout()
         layout.addWidget(self.stack)
@@ -29,8 +27,13 @@ class AppWindow(QWidget):
         self.stack.setCurrentWidget(self.home_page)
 
     def show_acquisition(self):
-        self.acquisition_page.username = AcquisitionUsernameDialog().open_input_dialog()
+        if self.acquisition_page is None:
+            self.acquisition_page = AcquisitionPage(self)
+            self.stack.addWidget(self.acquisition_page)
         self.stack.setCurrentWidget(self.acquisition_page)
 
     def show_classification(self):
+        if self.classification_page is None:
+            self.classification_page = ClassificationPage(self)
+            self.stack.addWidget(self.classification_page)
         self.stack.setCurrentWidget(self.classification_page)

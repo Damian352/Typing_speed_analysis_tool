@@ -8,6 +8,7 @@ class HomePage(QWidget):
         self.app_window = app_window
 
         layout = QVBoxLayout()
+
         label = QLabel("This is a Home Page!")
         label.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(label)

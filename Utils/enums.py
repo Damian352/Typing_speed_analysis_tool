@@ -22,3 +22,7 @@ class AppWindow(Enum):
     ACQUISITION_PAGE = "Acquisition page"
     CLASSIFICATION_PAGE = "Classification page"
     HOME_PAGE = "Home page"
+
+class EventType(Enum):
+    PRESS = "Press"
+    RELEASE = "Release"
