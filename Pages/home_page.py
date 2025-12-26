@@ -1,3 +1,4 @@
+from PyQt6 import QtCore
 from PyQt6.QtWidgets import QWidget, QPushButton, QVBoxLayout, QLabel
 
 
@@ -7,7 +8,9 @@ class HomePage(QWidget):
         self.app_window = app_window
 
         layout = QVBoxLayout()
-        layout.addWidget(QLabel("This is a Home Page!"))
+        label = QLabel("This is a Home Page!")
+        label.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(label)
 
         btn_acq = QPushButton("Acquisition App")
         btn_acq.clicked.connect(self.app_window.show_acquisition)
