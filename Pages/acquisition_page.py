@@ -1,7 +1,7 @@
 import json
 from dataclasses import asdict
 
-from PyQt6.QtCore import QObject
+from PyQt6.QtCore import QObject, pyqtSignal
 from PyQt6.QtWidgets import QWidget, QLabel, QVBoxLayout, QLineEdit, QPushButton, QTextEdit, QDialog, QDialogButtonBox
 from PyQt6 import QtCore
 
@@ -16,12 +16,14 @@ from Utils.json_loader import JsonLoader
 
 
 class AcquisitionPage(QWidget):
-    def __init__(self, app_window):
+    acquisition_finished = pyqtSignal(Result)
+    def __init__(self, app_window, username):
         super().__init__()
         self.app_window = app_window
         self.generate_layout()
-        self.username = AcquisitionUsernameDialog().open_input_dialog()
+        self.username = username
         self.template_text_index = 0
+
         self.template_text = TEST_TEXTS[self.template_text_index]
         self.last_registered_input = None
         self.generate_and_update_text()
@@ -30,6 +32,21 @@ class AcquisitionPage(QWidget):
         self.result = Result(self.username, [])
         self.complete = False
         self.active_keys = {}
+
+    def restart(self, username=None):
+        if username is not None:
+            self.username = username
+        self.template_text_index = 0
+
+        self.template_text = TEST_TEXTS[self.template_text_index]
+        self.last_registered_input = None
+        self.generate_and_update_text()
+        self.assign_behavior()
+        self.is_text_valid = True
+        self.result = Result(self.username, [])
+        self.complete = False
+        self.active_keys = {}
+        self.update_input_color()
     def generate_layout(self):
 
         layout = QVBoxLayout()
@@ -41,33 +58,45 @@ class AcquisitionPage(QWidget):
         self.template_input.setPlaceholderText("Type the text written above here.")
 
         self.template_label.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
-
-        self.btn_clas = QPushButton("Classification App")
+        self.template_label.setWordWrap(True)
 
         self.btn_home = QPushButton("Home Page")
 
-        self.btn_text = QPushButton("Generate test text")
+        self.btn_text = QPushButton("Generate new text")
 
         layout.addWidget(self.template_label)
         layout.addWidget(self.template_input)
-        layout.addWidget(self.btn_clas)
         layout.addWidget(self.btn_home)
         layout.addWidget(self.btn_text)
 
         self.setLayout(layout)
 
     def assign_behavior(self):
-        self.btn_clas.clicked.connect(self.app_window.show_classification)
         self.btn_home.clicked.connect(self.app_window.show_home)
         self.btn_text.clicked.connect(self.generate_and_update_text)
+        self.template_input.setUndoRedoEnabled(False)
+        self.template_input.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.NoContextMenu)
         self.template_input.textChanged.connect(self.validate_text)
         self.template_input.installEventFilter(self)
+
     def eventFilter(self, obj, event):
-        if obj is self.template_input:
-            if event.type() == QtCore.QEvent.Type.KeyPress:
+        if obj is self.template_input and event.type() == QtCore.QEvent.Type.KeyPress:
+            key = event.key()
+            if event.modifiers() & QtCore.Qt.KeyboardModifier.ControlModifier:
+                if key in (QtCore.Qt.Key.Key_C, QtCore.Qt.Key.Key_X, QtCore.Qt.Key.Key_V):
+                    return True
+            if key == QtCore.Qt.Key.Key_Backspace:
+                if self.is_text_valid:
+                    return True
+                else:
+                    return False
+            else:
                 self.on_key_press(event)
-            elif event.type() == QtCore.QEvent.Type.KeyRelease:
-                self.on_key_release(event)
+                return False
+
+        elif obj is self.template_input and event.type() == QtCore.QEvent.Type.KeyRelease:
+            self.on_key_release(event)
+            return False
         return super().eventFilter(obj, event)
 
     def on_key_press(self, event):
@@ -97,6 +126,7 @@ class AcquisitionPage(QWidget):
         while new_text_index == self.template_text_index:
             new_text_index = random.randint(0, length - 1)
         self.template_text_index = new_text_index
+        self.template_input.clear()
 
     def set_new_template_text_and_label(self):
         self.template_text = TEST_TEXTS[self.template_text_index]
@@ -122,9 +152,7 @@ class AcquisitionPage(QWidget):
         self.update_input_color()
 
     def send_result(self):
-        print(self.result)
-        AcquisitionSuccessfulDialog().exec()
-        JsonLoader().save_result_json(self.result, "Data/result.json")
+        self.acquisition_finished.emit(self.result)
     def update_input_color(self):
         if self.is_text_valid:
             self.template_input.setStyleSheet("background-color: #FFFFFF;")

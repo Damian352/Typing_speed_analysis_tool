@@ -1,9 +1,9 @@
 from enum import Enum
 class Measurement(Enum):
     INTERVAL = "interval"
-    DWELL_TIME = "dwell time"
-    FLIGHT_TIME = "flight time"
-    LATENCY_MEASUREMENT = "latency measurement"
+    DWELL_TIME = "dwell_time"
+    FLIGHT_TIME = "flight_time"
+    LATENCY_MEASUREMENT = "latency_measurement"
     UP_TO_UP_MEASUREMENT = "up to up measurement"
 
 

@@ -50,7 +50,3 @@ class DwellTimeMeasurement():
     def allows_negative_values(self) -> bool:
         """ Does the measurement allow negative values?"""
         return False
-
-result = JsonLoader().load_result_json("../Data/result.json")
-dtm = DwellTimeMeasurement()
-print(dtm.compute(result))

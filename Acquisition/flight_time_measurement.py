@@ -12,7 +12,7 @@ from Utils.arrays import ALPHABET_FLIGHT_TIME, BASE_ALPHABET
 class FlightTimeMeasurement():
 
     def name(self) -> Measurement:
-        return Measurement.DWELL_TIME
+        return Measurement.FLIGHT_TIME
 
     def compute(self, result: Result) -> Dict[str, float]:
         """ Calculates values based on the raw Result class data.
@@ -53,7 +53,3 @@ class FlightTimeMeasurement():
     def allows_negative_values(self) -> bool:
         """ Does the measurement allow negative values?"""
         return False
-
-result = JsonLoader().load_result_json("../Data/result.json")
-dtm = FlightTimeMeasurement()
-print(dtm.compute(result))

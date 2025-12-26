@@ -1,4 +1,5 @@
 import json
+import os
 from dataclasses import asdict
 
 from Acquisition.result import Result, KeyEvent
@@ -28,3 +29,19 @@ class JsonLoader:
             user_id=data.get('user_id'),
             sample_id=data.get('sample_id')
         )
+
+    def save_feature_vectors_json(self, feature_vector: dict[str, any], path: str):
+        if not os.path.exists(path):
+            data = []
+        else:
+            with open(path, "r", encoding="utf-8") as file:
+                try:
+                    data = json.load(file)
+                except json.JSONDecodeError:
+                    data = []
+        if len(data) == 0:
+            data = []
+        data.append(feature_vector)
+
+        with open(path, "w", encoding="utf-8") as file:
+            json.dump(data, file, indent=2)

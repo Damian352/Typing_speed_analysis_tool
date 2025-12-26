@@ -1,4 +1,4 @@
-from PyQt6.QtWidgets import QInputDialog, QDialogButtonBox, QDialog, QLabel, QVBoxLayout
+from PyQt6.QtWidgets import QInputDialog, QDialogButtonBox, QDialog, QLabel, QVBoxLayout, QPushButton
 
 
 class AcquisitionSuccessfulDialog(QDialog):
@@ -6,11 +6,10 @@ class AcquisitionSuccessfulDialog(QDialog):
         super().__init__(parent)
 
         self.setWindowTitle("SUCCESS!")
-        QBtn = QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Close
-
-        self.buttonBox = QDialogButtonBox(QBtn)
-        self.buttonBox.accepted.connect(self.accept)
-        self.buttonBox.rejected.connect(self.close)
+        btn_acq = QPushButton("See results")
+        btn_acq.clicked.connect(self.app_window.show_acquisition_results)
+        btn_acq = QPushButton("Return to home page")
+        btn_acq.clicked.connect(parent.app_window.show_home_page)
 
         layout = QVBoxLayout()
         message = QLabel("Data collected successfully!")
