@@ -5,7 +5,7 @@ from PyQt6.QtCore import QObject, pyqtSignal
 from PyQt6.QtWidgets import QWidget, QLabel, QVBoxLayout, QLineEdit, QPushButton, QTextEdit, QDialog, QDialogButtonBox
 from PyQt6 import QtCore
 
-from Classification.result import KeyEvent, Result
+from Acquisition.result import KeyEvent, Result
 from Utils.arrays import TEST_TEXTS
 import random
 
@@ -25,7 +25,7 @@ class ClassificationPage(QWidget):
         self.generate_and_update_text()
         self.assign_behavior()
         self.is_text_valid = True
-        self.result = Result([])
+        self.result = Result(None, [])
         self.complete = False
         self.active_keys = {}
 
@@ -41,7 +41,7 @@ class ClassificationPage(QWidget):
         self.generate_and_update_text()
         self.assign_behavior()
         self.is_text_valid = True
-        self.result = Result([])
+        self.result = Result(None, [])
         self.complete = False
         self.active_keys = {}
         self.update_input_color()

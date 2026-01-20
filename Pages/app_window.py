@@ -3,7 +3,6 @@ from PyQt6.QtWidgets import QStackedWidget, QWidget, QVBoxLayout
 from Acquisition.dwell_time_measurement import DwellTimeMeasurement
 from Acquisition.flight_time_measurement import FlightTimeMeasurement
 from Acquisition.result import Result
-from Classification.result import Result as ResultToClassification
 from DataProcessing.data_processor import DataProcessor
 from Dialogs.acquisition_username_dialog import AcquisitionUsernameDialog
 from Dialogs.metric_selection_dialog import MetricSelectionDialog
@@ -25,8 +24,9 @@ class AppWindow(QWidget):
         self.setFixedSize(400, 300)
         self.stack = QStackedWidget()
 
-        self.data_processor = DataProcessor([DwellTimeMeasurement(),FlightTimeMeasurement()])
         self.datafile_path = "Data/data.json"
+        self.data_processor = DataProcessor([DwellTimeMeasurement(),FlightTimeMeasurement()], self.datafile_path)
+
         self.home_page = HomePage(self)
         self.acquisition_page = None
         self.classification_page = None
@@ -83,7 +83,9 @@ class AppWindow(QWidget):
         if self.classification_accuracy_page is None:
             results = self.data_processor.classification_accuracy_test(k)
             self.classification_accuracy_page = ClassificationnAccuracyTestPage(self, results)
-        
+        else:
+            results = self.data_processor.classification_accuracy_test(k)
+            self.classification_accuracy_page.set_result(results)
         self.stack.addWidget(self.classification_accuracy_page)
         self.stack.setCurrentWidget(self.classification_accuracy_page)
 
@@ -110,7 +112,7 @@ class AppWindow(QWidget):
         self.stack.setCurrentWidget(self.classification_results_page)
 
 
-    def on_classification_finished(self, result: ResultToClassification):
+    def on_classification_finished(self, result: Result):
         feature_vector = self.data_processor.process_raw_result(result, True)
 
         wynik = self.data_processor.classify(feature_vector, self.classification_page.metric)

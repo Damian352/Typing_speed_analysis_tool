@@ -15,9 +15,10 @@ class KNNClassifier:
     Klasyfikator k-NN do klasyfikacji.
     """
 
-    def __init__(self, k: int, metric: IMetric):
+    def __init__(self, k: int, metric: IMetric, threshold: float | None = None):
         self.k = k
         self.metric = metric
+        self.threshold = threshold
 
     def classify_sample(self, test_sample: dict, database: list[dict]) -> str:
         """
@@ -32,6 +33,12 @@ class KNNClassifier:
             distances.append((dist, label))
 
         distances.sort(key=lambda x: x[0])
+
+        # Użytkownik nie wpisany do bazy
+        if self.threshold is not None:
+            min_dist = distances[0][0]
+            if min_dist > self.threshold:
+                return None
 
         k_nearest = distances[:self.k]
 

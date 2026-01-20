@@ -8,7 +8,10 @@ class ClassificationnAccuracyTestPage(QWidget):
         self.results = results
         self.generate_layout()
         self.set_layout_values()
-    
+
+    def set_result(self, results):
+        self.results = results
+        self.set_layout_values()
     def generate_layout(self):
 
         layout = QVBoxLayout()
